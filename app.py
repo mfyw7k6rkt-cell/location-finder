@@ -183,10 +183,10 @@ if cand.empty:
     st.warning("No candidate cities with these settings.")
     st.stop()
 
-# demand points: manufacturing firms (local units) per NUTS-2 region
-dem = firms.dropna(subset=["mfg_firms"]).rename(columns={"mfg_firms": "weight", "nuts2": "name"})[
-    ["name", "lat", "lon", "weight"]]
-dem_label = "EU manufacturing firms"
+# demand points: manufacturing output (gross value added, NACE C) per NUTS-3 region ("industry GDP").
+# FormNow orders come disproportionately from heavy-industry areas, not from population centres.
+dem = regions.rename(columns={"gva_meur": "weight"})[["name", "lat", "lon", "weight"]]
+dem_label = "EU manufacturing output"
 w = dem.weight.to_numpy(float)
 w_total = w.sum()
 
@@ -517,7 +517,7 @@ with st.expander("Data, sources and limitations"):
     st.markdown(
         """
 1. **Cities**: GeoNames (via `geonamescache`), EU-27 mainland cities > 50,000 inhabitants; districts within 15 km merged. Ireland, Cyprus, Malta and islands excluded.
-2. **Demand**: number of manufacturing local units (firms and plants, micro firms included) per NUTS-2 region, Eurostat `sbs_r_nuts2021`, 2024, at the GDP-weighted centre of each region. Mainland EU only.
+2. **Demand**: manufacturing gross value added ("industry GDP", NACE C, current prices, 2023) per NUTS-3 region, Eurostat `nama_10r_3gva`, at NUTS-3 label points. Mainland EU only. Chosen because FormNow orders come disproportionately from heavy-industry areas rather than from population centres.
 3. **Delivery days**: distance model, not carrier data. Straight-line distance, lengthened where the line crosses sea (× (1 + 1.5 × share over sea), using a Natural Earth land mask), so e.g. Croatia–Italy is not treated as a short hop across the Adriatic. 1 day per set number of km. The same correction applies to talent and port distances.
 4. **Labour cost**: Eurostat `sbs_r_nuts2021`, labour cost per person employed in manufacturing local units, NUTS-2, 2024, incl. employer contributions. "Persons employed" also counts unpaid owners and family workers, which lowers the average in regions with many micro firms (e.g. Italy).
    **Firms**: number of manufacturing local units per NUTS-2 region, same dataset, 2024 (includes micro firms).
